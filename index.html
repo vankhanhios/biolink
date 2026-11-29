@@ -496,9 +496,9 @@
         </div>
 
         <div class="pt-2 border-t border-white/10">
-          <div class="flex items-center justify-between mb-2">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-muted-custom">Nút nhanh (TikTok / YouTube / Telegram)</h3>
-            <button type="button" id="btnAddSocial" class="badge-custom rounded-lg px-2.5 py-1 text-xs font-semibold flex items-center gap-1">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-muted-custom">Nút nhanh</h3>
+            <button type="button" id="btnAddSocial" class="badge-custom shrink-0 cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold flex items-center gap-1 active:scale-95 transition">
               <i data-lucide="plus" class="w-3.5 h-3.5"></i>
               <span>Thêm nút</span>
             </button>
@@ -507,9 +507,9 @@
         </div>
 
         <div class="pt-2 border-t border-white/10">
-          <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center justify-between gap-2 mb-2">
             <h3 class="text-xs font-bold uppercase tracking-wider text-muted-custom">Danh sách liên kết</h3>
-            <button type="button" id="btnAddLink" class="badge-custom rounded-lg px-2.5 py-1 text-xs font-semibold flex items-center gap-1">
+            <button type="button" id="btnAddLink" class="badge-custom shrink-0 cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold flex items-center gap-1 active:scale-95 transition">
               <i data-lucide="plus" class="w-3.5 h-3.5"></i>
               <span>Thêm link</span>
             </button>
@@ -596,7 +596,7 @@
           url: "https://tiktok.com/@username",
           icon: "music-2",
           brandClass: "icon-tiktok",
-          badge: "Hot"
+          badge: ""
         },
         {
           id: "lnk-2",
@@ -605,7 +605,7 @@
           url: "https://youtube.com/@username",
           icon: "youtube",
           brandClass: "icon-youtube",
-          badge: "Mới"
+          badge: ""
         },
         {
           id: "lnk-3",
@@ -619,7 +619,7 @@
       ]
     };
 
-    const STORAGE_KEY = "biolink_github_config_v4";
+    const STORAGE_KEY = "biolink_github_config_v5";
     const CLICKS_KEY = "biolink_github_clicks_v4";
     const GH_CREDS_KEY = "biolink_gh_creds_v1";
 
@@ -798,7 +798,7 @@
             <div class="min-w-0 flex-1 text-left">
               <div class="flex items-center gap-2">
                 <span class="font-bold text-[15px] sm:text-base truncate">${escapeHtml(item.title)}</span>
-                ${item.badge ? `<span class="btn-accent text-[10px] font-extrabold uppercase tracking-wide px-2 py-0.5 rounded-full shrink-0">${escapeHtml(item.badge)}</span>` : ""}
+                
               </div>
               ${item.subtitle ? `<p class="text-xs text-muted-custom truncate mt-0.5">${escapeHtml(item.subtitle)}</p>` : ""}
             </div>
@@ -1130,16 +1130,30 @@
     document.getElementById("btnShare").addEventListener("click", openShareModal);
     document.getElementById("closeInfoModal").addEventListener("click", closeInfoModal);
 
-    document.getElementById("btnAddSocial").addEventListener("click", () => {
+    document.getElementById("btnAddSocial").addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!Array.isArray(draftSocials)) draftSocials = [];
       draftSocials.push({
-        label: "Link mới",
+        label: "Nút mới",
         icon: "link",
         url: "https://"
       });
       renderEditSocials();
+      const rows = document.querySelectorAll("#editSocialsList [data-edit-soc]");
+      const last = rows[rows.length - 1];
+      if (last) {
+        last.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        const firstInp = last.querySelector("input");
+        if (firstInp) firstInp.focus();
+      }
+      showToast("Đã thêm nút nhanh mới");
     });
 
-    document.getElementById("btnAddLink").addEventListener("click", () => {
+    document.getElementById("btnAddLink").addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!Array.isArray(draftLinks)) draftLinks = [];
       draftLinks.push({
         id: "lnk-" + Date.now(),
         title: "Liên kết mới",
@@ -1150,6 +1164,14 @@
         badge: ""
       });
       renderEditLinks();
+      const rows = document.querySelectorAll("#editLinksList [data-edit-idx]");
+      const last = rows[rows.length - 1];
+      if (last) {
+        last.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        const firstInp = last.querySelector("input");
+        if (firstInp) firstInp.focus();
+      }
+      showToast("Đã thêm liên kết mới");
     });
 
     function applyFormToState() {
