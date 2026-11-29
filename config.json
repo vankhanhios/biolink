@@ -28,7 +28,7 @@
     {
       "id": "lnk-1",
       "title": "TikTok",
-      "subtitle": "Video ngắn sáng tạo & cập nhật mới nhất",
+      "subtitle": "cập nhật video mới nhất",
       "url": "www.tiktok.com/@vankhanhm",
       "icon": "music-2",
       "brandClass": "icon-tiktok",
@@ -37,7 +37,7 @@
     {
       "id": "lnk-2",
       "title": "YouTube Channel",
-      "subtitle": "Video hướng dẫn, chia sẻ kiến thức & vlog",
+      "subtitle": "Video hướng dẫn, chia sẻ",
       "url": "https://www.youtube.com/@vankhanhm",
       "icon": "youtube",
       "brandClass": "icon-youtube",
