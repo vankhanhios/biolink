@@ -26,6 +26,15 @@
   ],
   "links": [
     {
+      "id": "lnk-1795970813157",
+      "title": "BioLink",
+      "subtitle": "Tải File Tại Đây Tất Cả Free",
+      "url": "https://instabio.cc/iosgame",
+      "icon": "link",
+      "brandClass": "badge-custom",
+      "badge": ""
+    },
+    {
       "id": "lnk-1",
       "title": "TikTok",
       "subtitle": "Cập Nhật Video Mới Nhất",
@@ -33,15 +42,6 @@
       "icon": "music-2",
       "brandClass": "icon-tiktok",
       "badge": "Hot"
-    },
-    {
-      "id": "lnk-2",
-      "title": "YouTube Channel",
-      "subtitle": "Video hướng dẫn, chia sẻ",
-      "url": "https://www.youtube.com/@vankhanhm",
-      "icon": "youtube",
-      "brandClass": "icon-youtube",
-      "badge": "Mới"
     },
     {
       "id": "lnk-3",
@@ -53,13 +53,13 @@
       "badge": ""
     },
     {
-      "id": "lnk-1795970813157",
-      "title": "BioLink",
-      "subtitle": "Tải File Tại Đây Tất Cả Free",
-      "url": "https://instabio.cc/iosgame",
-      "icon": "link",
-      "brandClass": "badge-custom",
-      "badge": ""
+      "id": "lnk-2",
+      "title": "YouTube Channel",
+      "subtitle": "Video hướng dẫn, chia sẻ",
+      "url": "https://www.youtube.com/@vankhanhm",
+      "icon": "youtube",
+      "brandClass": "icon-youtube",
+      "badge": "Mới"
     }
   ],
   "musicTitle": "Nhạc nền chill",
