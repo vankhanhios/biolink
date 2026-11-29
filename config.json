@@ -27,8 +27,8 @@
   "links": [
     {
       "id": "lnk-1",
-      "title": "TikTok",
-      "subtitle": "cập nhật video mới nhất",
+      "title": "BioLink",
+      "subtitle": "Tất Cả Link Tải Ở Đây",
       "url": "www.tiktok.com/@vankhanhm",
       "icon": "music-2",
       "brandClass": "icon-tiktok",
@@ -54,9 +54,9 @@
     },
     {
       "id": "lnk-1795970813157",
-      "title": "BioLink",
-      "subtitle": "Tất Cả Link Tải Ở Đây",
-      "url": "https://instabio.cc/iosgame",
+      "title": "TikTok",
+      "subtitle": "Cập Nhật Video Mới Nhất",
+      "url": "www.tiktok.com/@vankhanhm",
       "icon": "link",
       "brandClass": "badge-custom",
       "badge": ""
