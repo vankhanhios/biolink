@@ -60,15 +60,6 @@
       "icon": "youtube",
       "brandClass": "icon-youtube",
       "badge": "Mới"
-    },
-    {
-      "id": "lnk-1795987550158",
-      "title": "Nhóm Chat",
-      "subtitle": "Nhóm Chat Hỗ Trợ Cài File",
-      "url": "https://t.me/hacklochat",
-      "icon": "link",
-      "brandClass": "badge-custom",
-      "badge": ""
     }
   ],
   "musicTitle": "Nhạc nền chill",
