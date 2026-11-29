@@ -423,7 +423,7 @@
 
       <button type="button" id="btnAmbientAudio" class="glass-panel rounded-2xl px-4 py-3.5 flex items-center justify-between gap-2 text-left hover:border-amber-300/60 transition">
         <div class="min-w-0">
-          <p class="text-[11px] uppercase tracking-wider text-muted-custom font-semibold">Nhạc nền chill</p>
+          <p id="musicLabel" class="text-[11px] uppercase tracking-wider text-muted-custom font-semibold truncate">Nhạc nền chill</p>
           <p id="audioStatusText" class="text-sm sm:text-base font-bold truncate mt-0.5">Nhấn để bật</p>
         </div>
         <div id="eqVisualizer" class="w-9 h-9 rounded-xl badge-custom flex items-end justify-center gap-[3px] pb-2 shrink-0">
@@ -484,6 +484,17 @@
           <input id="inpAvatar" type="url" placeholder="https://..." class="w-full rounded-xl bg-black/25 border border-white/15 px-3 py-2 text-sm focus:outline-none focus:border-amber-300" />
         </div>
 
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-muted-custom mb-1" for="inpMusicTitle">Tên bài nhạc</label>
+            <input id="inpMusicTitle" type="text" placeholder="Nhạc nền chill" class="w-full rounded-xl bg-black/25 border border-white/15 px-3 py-2 text-sm focus:outline-none focus:border-amber-300" />
+          </div>
+          <div>
+            <label class="block text-xs text-muted-custom mb-1" for="inpMusicUrl">File nhạc (.mp3 hoặc link)</label>
+            <input id="inpMusicUrl" type="text" placeholder="music.mp3" class="w-full rounded-xl bg-black/25 border border-white/15 px-3 py-2 text-sm focus:outline-none focus:border-amber-300" />
+          </div>
+        </div>
+
         <div class="pt-2 border-t border-white/10">
           <div class="flex items-center justify-between mb-2">
             <h3 class="text-xs font-bold uppercase tracking-wider text-muted-custom">Danh sách liên kết</h3>
@@ -496,9 +507,15 @@
         </div>
       </div>
 
-      <div class="px-5 py-3.5 border-t border-white/10 flex items-center justify-between gap-2">
+      <div class="px-5 py-3.5 border-t border-white/10 flex items-center justify-between gap-2 flex-wrap">
         <button type="button" id="btnResetDefault" class="text-xs text-rose-400 hover:underline">Khôi phục mặc định</button>
-        <button type="button" id="btnSaveEdit" class="btn-accent rounded-xl px-4 py-2 text-xs font-bold">Lưu thay đổi</button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btnSaveEdit" class="glass-panel rounded-xl px-3.5 py-2 text-xs font-semibold hover:border-amber-300/60 transition">Lưu xem thử</button>
+          <button type="button" id="btnExportHtml" class="btn-accent rounded-xl px-3.5 py-2 text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Xuất index.html</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -516,6 +533,8 @@
     </div>
   </div>
 
+  <audio id="bgMusic" loop preload="none"></audio>
+
   <!-- Toast -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden glass-panel rounded-full px-4 py-2 text-xs font-semibold shadow-xl"></div>
 
@@ -525,25 +544,27 @@
        Sửa trực tiếp thông tin của bạn ở đây trước khi up GitHub
        ============================================================ */
     const DEFAULT_CONFIG = {
-      name: "Văn Khánh",
-      handle: "@vankhanhm",
-      bio: "Kết nối với mình qua TikTok, YouTube và Telegram bên dưới nhé.",
+      name: "Tên Của Bạn",
+      handle: "@username",
+      bio: "Creator • Kết nối với mình qua TikTok, YouTube và Telegram bên dưới nhé.",
       status: "Đang hoạt động",
-      location: "Cambodia",
+      location: "Việt Nam",
       avatarUrl: "",
+      musicTitle: "Nhạc nền chill",
+      musicUrl: "",
       verified: true,
       theme: "obsidian",
       socials: [
-        { label: "TikTok", icon: "music-2", url: "www.tiktok.com/@vankhanhm" },
-        { label: "YouTube", icon: "youtube", url: "https://www.youtube.com/@vankhanhm" },
-        { label: "Telegram", icon: "send", url: "https://t.me/vanhoanghhg" }
+        { label: "TikTok", icon: "music-2", url: "https://tiktok.com/@username" },
+        { label: "YouTube", icon: "youtube", url: "https://youtube.com/@username" },
+        { label: "Telegram", icon: "send", url: "https://t.me/username" }
       ],
       links: [
         {
           id: "lnk-1",
           title: "TikTok",
           subtitle: "Video ngắn sáng tạo & cập nhật mới nhất",
-          url: "www.tiktok.com/@vankhanhm",
+          url: "https://tiktok.com/@username",
           icon: "music-2",
           brandClass: "icon-tiktok",
           badge: "Hot"
@@ -552,7 +573,7 @@
           id: "lnk-2",
           title: "YouTube Channel",
           subtitle: "Video hướng dẫn, chia sẻ kiến thức & vlog",
-          url: "https://www.youtube.com/@vankhanhm",
+          url: "https://youtube.com/@username",
           icon: "youtube",
           brandClass: "icon-youtube",
           badge: "Mới"
@@ -561,7 +582,7 @@
           id: "lnk-3",
           title: "Kênh Telegram",
           subtitle: "Chia sẻ tài nguyên, tips & liên hệ nhanh",
-          url: "https://t.me/gameiosvipa",
+          url: "https://t.me/username",
           icon: "send",
           brandClass: "icon-telegram",
           badge: ""
@@ -703,6 +724,7 @@
       locEl.classList.toggle("hidden", !state.location.trim());
 
       document.getElementById("viewCounter").textContent = totalClicks + " lượt bấm";
+      document.getElementById("musicLabel").textContent = state.musicTitle || "Nhạc nền chill";
 
       const avatarBox = document.getElementById("avatarBox");
       if (state.avatarUrl && state.avatarUrl.trim()) {
@@ -821,27 +843,56 @@
       });
     }
 
+    function startSynthAudio(statusEl, eqEl) {
+      try {
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx) audioCtx = new AudioCtor();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        isAudioPlaying = true;
+        playAmbientChord();
+        if (ambientTimer) clearInterval(ambientTimer);
+        ambientTimer = setInterval(playAmbientChord, 3400);
+        statusEl.textContent = "Đang phát...";
+        eqEl.classList.add("eq-playing");
+        showToast("Đã bật nhạc nền");
+      } catch (e) {
+        showToast("Trình duyệt không hỗ trợ âm thanh");
+      }
+    }
+
     function toggleAmbientAudio() {
       const statusEl = document.getElementById("audioStatusText");
       const eqEl = document.getElementById("eqVisualizer");
+      const bgAudio = document.getElementById("bgMusic");
+      const customUrl = (state.musicUrl || "").trim();
+
       if (!isAudioPlaying) {
-        try {
-          const AudioCtor = window.AudioContext || window.webkitAudioContext;
-          if (!audioCtx) audioCtx = new AudioCtor();
-          if (audioCtx.state === "suspended") audioCtx.resume();
-          isAudioPlaying = true;
-          playAmbientChord();
-          if (ambientTimer) clearInterval(ambientTimer);
-          ambientTimer = setInterval(playAmbientChord, 3400);
-          statusEl.textContent = "Đang phát...";
-          eqEl.classList.add("eq-playing");
-          showToast("Đã bật nhạc nền chill");
-        } catch (e) {
-          showToast("Trình duyệt không hỗ trợ âm thanh");
+        if (customUrl) {
+          if (bgAudio.getAttribute("src") !== customUrl) {
+            bgAudio.setAttribute("src", customUrl);
+          }
+          const playPromise = bgAudio.play();
+          if (playPromise && typeof playPromise.then === "function") {
+            playPromise.then(() => {
+              isAudioPlaying = true;
+              statusEl.textContent = "Đang phát...";
+              eqEl.classList.add("eq-playing");
+              showToast("Đang phát " + (state.musicTitle || "nhạc nền"));
+            }).catch(() => {
+              startSynthAudio(statusEl, eqEl);
+            });
+          } else {
+            isAudioPlaying = true;
+            statusEl.textContent = "Đang phát...";
+            eqEl.classList.add("eq-playing");
+          }
+        } else {
+          startSynthAudio(statusEl, eqEl);
         }
       } else {
         isAudioPlaying = false;
         if (ambientTimer) clearInterval(ambientTimer);
+        try { bgAudio.pause(); } catch (e) {}
         statusEl.textContent = "Đã tắt";
         eqEl.classList.remove("eq-playing");
       }
@@ -905,6 +956,8 @@
       document.getElementById("inpStatus").value = state.status;
       document.getElementById("inpLocation").value = state.location;
       document.getElementById("inpAvatar").value = state.avatarUrl || "";
+      document.getElementById("inpMusicTitle").value = state.musicTitle || "Nhạc nền chill";
+      document.getElementById("inpMusicUrl").value = state.musicUrl || "";
       draftLinks = JSON.parse(JSON.stringify(state.links));
       renderEditLinks();
       const modal = document.getElementById("editModal");
@@ -1014,18 +1067,58 @@
       renderEditLinks();
     });
 
-    document.getElementById("btnSaveEdit").addEventListener("click", () => {
+    function applyFormToState() {
       state.name = document.getElementById("inpName").value.trim() || "Tên Của Bạn";
       state.handle = document.getElementById("inpHandle").value.trim() || "@username";
       state.bio = document.getElementById("inpBio").value.trim();
       state.status = document.getElementById("inpStatus").value.trim();
       state.location = document.getElementById("inpLocation").value.trim();
       state.avatarUrl = document.getElementById("inpAvatar").value.trim();
+      state.musicTitle = document.getElementById("inpMusicTitle").value.trim() || "Nhạc nền chill";
+      state.musicUrl = document.getElementById("inpMusicUrl").value.trim();
       state.links = draftLinks.filter((l) => l.title.trim() !== "");
       saveConfig();
       renderAll();
+    }
+
+    function exportStandaloneHtml() {
+      applyFormToState();
       closeEditModal();
-      showToast("Đã lưu thay đổi!");
+      const currentDoc = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const serialized = JSON.stringify(state, null, 4);
+      const updatedHtml = currentDoc.replace(
+        /const DEFAULT_CONFIG = \{[\s\S]*?\n    \};/,
+        "const DEFAULT_CONFIG = " + serialized + ";"
+      );
+      const blob = new Blob([updatedHtml], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "index.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("Đã xuất index.html mới — tải đè lên GitHub là xong!");
+    }
+
+    document.getElementById("btnSaveEdit").addEventListener("click", () => {
+      applyFormToState();
+      closeEditModal();
+      showToast("Đã lưu xem thử!");
+    });
+
+    document.getElementById("btnExportHtml").addEventListener("click", exportStandaloneHtml);
+
+    // Support double-tap on mobile touchscreens for avatarBox
+    let lastAvatarTap = 0;
+    document.getElementById("avatarBox").addEventListener("touchend", (e) => {
+      const now = Date.now();
+      if (now - lastAvatarTap < 320) {
+        e.preventDefault();
+        openEditModal();
+      }
+      lastAvatarTap = now;
     });
 
     document.getElementById("btnResetDefault").addEventListener("click", () => {
