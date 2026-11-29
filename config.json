@@ -1,0 +1,58 @@
+{
+  "name": "Văn Khánh",
+  "handle": "@vankhanhm",
+  "bio": "Kết nối qua TikTok, YouTube và Telegram bên dưới nhé.Link Tải Free 100%",
+  "status": "Đang hoạt động",
+  "location": "Cambodia",
+  "avatarUrl": "https://i.postimg.cc/t44gRpHY/IMG-2021.jpg",
+  "verified": true,
+  "theme": "obsidian",
+  "socials": [
+    {
+      "label": "TikTok",
+      "icon": "music-2",
+      "url": "https://tiktok.com/@username"
+    },
+    {
+      "label": "YouTube",
+      "icon": "youtube",
+      "url": "https://youtube.com/@username"
+    },
+    {
+      "label": "Telegram",
+      "icon": "send",
+      "url": "https://t.me/username"
+    }
+  ],
+  "links": [
+    {
+      "id": "lnk-1",
+      "title": "TikTok",
+      "subtitle": "Video ngắn sáng tạo & cập nhật mới nhất",
+      "url": "www.tiktok.com/@vankhanhm",
+      "icon": "music-2",
+      "brandClass": "icon-tiktok",
+      "badge": "Hot"
+    },
+    {
+      "id": "lnk-2",
+      "title": "YouTube Channel",
+      "subtitle": "Video hướng dẫn, chia sẻ kiến thức & vlog",
+      "url": "https://www.youtube.com/@vankhanhm",
+      "icon": "youtube",
+      "brandClass": "icon-youtube",
+      "badge": "Mới"
+    },
+    {
+      "id": "lnk-3",
+      "title": "Kênh Telegram",
+      "subtitle": "Chia sẻ tài nguyên, tips & liên hệ nhanh",
+      "url": "https://t.me/gameiosvipa",
+      "icon": "send",
+      "brandClass": "icon-telegram",
+      "badge": ""
+    }
+  ],
+  "musicTitle": "Nhạc nền chill",
+  "musicUrl": ""
+}
