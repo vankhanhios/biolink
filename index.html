@@ -497,6 +497,17 @@
 
         <div class="pt-2 border-t border-white/10">
           <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-muted-custom">Nút nhanh (TikTok / YouTube / Telegram)</h3>
+            <button type="button" id="btnAddSocial" class="badge-custom rounded-lg px-2.5 py-1 text-xs font-semibold flex items-center gap-1">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Thêm nút</span>
+            </button>
+          </div>
+          <div id="editSocialsList" class="space-y-2"></div>
+        </div>
+
+        <div class="pt-2 border-t border-white/10">
+          <div class="flex items-center justify-between mb-2">
             <h3 class="text-xs font-bold uppercase tracking-wider text-muted-custom">Danh sách liên kết</h3>
             <button type="button" id="btnAddLink" class="badge-custom rounded-lg px-2.5 py-1 text-xs font-semibold flex items-center gap-1">
               <i data-lucide="plus" class="w-3.5 h-3.5"></i>
@@ -505,15 +516,33 @@
           </div>
           <div id="editLinksList" class="space-y-2.5"></div>
         </div>
+
+        <div class="pt-3 border-t border-white/10 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-muted-custom">Lưu trực tiếp lên GitHub</h3>
+            <span class="text-[11px] text-emerald-400">Chỉ lưu token trên máy bạn</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="inpGhOwner" type="text" placeholder="Username GitHub" class="rounded-xl bg-black/25 border border-white/15 px-3 py-2 text-xs focus:outline-none focus:border-amber-300" />
+            <input id="inpGhRepo" type="text" placeholder="Tên Repo (vd: biolink)" class="rounded-xl bg-black/25 border border-white/15 px-3 py-2 text-xs focus:outline-none focus:border-amber-300" />
+            <input id="inpGhBranch" type="text" placeholder="Branch (vd: main)" class="rounded-xl bg-black/25 border border-white/15 px-3 py-2 text-xs focus:outline-none focus:border-amber-300" />
+          </div>
+          <input id="inpGhToken" type="password" placeholder="Dán GitHub Fine-Grained Token (Contents: Read & Write)" class="w-full rounded-xl bg-black/25 border border-white/15 px-3 py-2 text-xs focus:outline-none focus:border-amber-300" />
+          <p id="ghSyncStatus" class="text-[11px] text-muted-custom hidden"></p>
+        </div>
       </div>
 
       <div class="px-5 py-3.5 border-t border-white/10 flex items-center justify-between gap-2 flex-wrap">
         <button type="button" id="btnResetDefault" class="text-xs text-rose-400 hover:underline">Khôi phục mặc định</button>
-        <div class="flex items-center gap-2">
-          <button type="button" id="btnSaveEdit" class="glass-panel rounded-xl px-3.5 py-2 text-xs font-semibold hover:border-amber-300/60 transition">Lưu xem thử</button>
-          <button type="button" id="btnExportHtml" class="btn-accent rounded-xl px-3.5 py-2 text-xs font-bold flex items-center gap-1.5">
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" id="btnSaveEdit" class="glass-panel rounded-xl px-3 py-2 text-xs font-semibold hover:border-amber-300/60 transition">Lưu xem thử</button>
+          <button type="button" id="btnExportHtml" class="glass-panel rounded-xl px-3 py-2 text-xs font-semibold hover:border-amber-300/60 transition flex items-center gap-1">
             <i data-lucide="download" class="w-3.5 h-3.5"></i>
             <span>Xuất index.html</span>
+          </button>
+          <button type="button" id="btnSaveGitHub" class="btn-accent rounded-xl px-3.5 py-2 text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
+            <span>Lưu lên GitHub</span>
           </button>
         </div>
       </div>
@@ -592,6 +621,7 @@
 
     const STORAGE_KEY = "biolink_github_config_v4";
     const CLICKS_KEY = "biolink_github_clicks_v4";
+    const GH_CREDS_KEY = "biolink_gh_creds_v1";
 
     let state = loadConfig();
     let totalClicks = loadClicks();
@@ -948,6 +978,7 @@
 
     /* ================= EDIT MODAL ================= */
     let draftLinks = [];
+    let draftSocials = [];
 
     function openEditModal() {
       document.getElementById("inpName").value = state.name;
@@ -958,7 +989,17 @@
       document.getElementById("inpAvatar").value = state.avatarUrl || "";
       document.getElementById("inpMusicTitle").value = state.musicTitle || "Nhạc nền chill";
       document.getElementById("inpMusicUrl").value = state.musicUrl || "";
+      const creds = loadGhCreds();
+      document.getElementById("inpGhOwner").value = creds.owner || "";
+      document.getElementById("inpGhRepo").value = creds.repo || "";
+      document.getElementById("inpGhBranch").value = creds.branch || "main";
+      document.getElementById("inpGhToken").value = creds.token || "";
+      const stEl = document.getElementById("ghSyncStatus");
+      stEl.classList.add("hidden");
+      stEl.textContent = "";
+      draftSocials = JSON.parse(JSON.stringify(state.socials || []));
       draftLinks = JSON.parse(JSON.stringify(state.links));
+      renderEditSocials();
       renderEditLinks();
       const modal = document.getElementById("editModal");
       modal.classList.remove("hidden");
@@ -970,6 +1011,41 @@
       const modal = document.getElementById("editModal");
       modal.classList.add("hidden");
       modal.classList.remove("flex");
+    }
+
+    function renderEditSocials() {
+      const box = document.getElementById("editSocialsList");
+      box.innerHTML = draftSocials.map((soc, idx) => `
+        <div class="rounded-xl bg-black/20 border border-white/10 p-2.5 flex items-center gap-2" data-edit-soc="${idx}">
+          <input type="text" data-sfield="label" value="${escapeHtml(soc.label)}" placeholder="Tên nút"
+            class="w-28 rounded-lg bg-black/25 border border-white/10 px-2.5 py-1.5 text-xs focus:outline-none focus:border-amber-300" />
+          <input type="text" data-sfield="url" value="${escapeHtml(soc.url)}" placeholder="https://..."
+            class="flex-1 min-w-0 rounded-lg bg-black/25 border border-white/10 px-2.5 py-1.5 text-xs focus:outline-none focus:border-amber-300" />
+          <button type="button" data-remove-soc="${idx}" class="p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/15 transition shrink-0" aria-label="Xóa">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      `).join("");
+
+      box.querySelectorAll("[data-edit-soc]").forEach((row) => {
+        const idx = Number(row.getAttribute("data-edit-soc"));
+        row.querySelectorAll("input[data-sfield]").forEach((inp) => {
+          inp.addEventListener("input", () => {
+            const field = inp.getAttribute("data-sfield");
+            draftSocials[idx][field] = inp.value;
+          });
+        });
+      });
+
+      box.querySelectorAll("[data-remove-soc]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.getAttribute("data-remove-soc"));
+          draftSocials.splice(idx, 1);
+          renderEditSocials();
+        });
+      });
+
+      if (window.lucide) window.lucide.createIcons();
     }
 
     function renderEditLinks() {
@@ -1054,6 +1130,15 @@
     document.getElementById("btnShare").addEventListener("click", openShareModal);
     document.getElementById("closeInfoModal").addEventListener("click", closeInfoModal);
 
+    document.getElementById("btnAddSocial").addEventListener("click", () => {
+      draftSocials.push({
+        label: "Link mới",
+        icon: "link",
+        url: "https://"
+      });
+      renderEditSocials();
+    });
+
     document.getElementById("btnAddLink").addEventListener("click", () => {
       draftLinks.push({
         id: "lnk-" + Date.now(),
@@ -1076,6 +1161,7 @@
       state.avatarUrl = document.getElementById("inpAvatar").value.trim();
       state.musicTitle = document.getElementById("inpMusicTitle").value.trim() || "Nhạc nền chill";
       state.musicUrl = document.getElementById("inpMusicUrl").value.trim();
+      state.socials = draftSocials.filter((s) => s.label.trim() !== "");
       state.links = draftLinks.filter((l) => l.title.trim() !== "");
       saveConfig();
       renderAll();
@@ -1108,7 +1194,118 @@
       showToast("Đã lưu xem thử!");
     });
 
+    function loadGhCreds() {
+      try {
+        const raw = localStorage.getItem(GH_CREDS_KEY);
+        if (raw) return JSON.parse(raw) || {};
+      } catch (e) {}
+      return {};
+    }
+
+    function saveGhCreds(creds) {
+      try {
+        localStorage.setItem(GH_CREDS_KEY, JSON.stringify(creds));
+      } catch (e) {}
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      bytes.forEach((b) => { bin += String.fromCharCode(b); });
+      return btoa(bin);
+    }
+
+    async function saveConfigToGitHub() {
+      applyFormToState();
+      const owner = document.getElementById("inpGhOwner").value.trim();
+      const repo = document.getElementById("inpGhRepo").value.trim();
+      const branch = document.getElementById("inpGhBranch").value.trim() || "main";
+      const token = document.getElementById("inpGhToken").value.trim();
+      const stEl = document.getElementById("ghSyncStatus");
+      const btn = document.getElementById("btnSaveGitHub");
+
+      const setStatus = (text, isErr) => {
+        stEl.textContent = text;
+        stEl.classList.remove("hidden", "text-rose-400", "text-emerald-400", "text-muted-custom");
+        stEl.classList.add(isErr ? "text-rose-400" : "text-emerald-400");
+      };
+
+      if (!owner || !repo || !token) {
+        setStatus("Vui lòng nhập đủ Username GitHub, Tên Repo và Token.", true);
+        return;
+      }
+
+      saveGhCreds({ owner, repo, branch, token });
+      btn.disabled = true;
+      btn.style.opacity = "0.65";
+      setStatus("Đang lưu cấu hình lên GitHub...", false);
+
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/config.json`;
+      const headers = {
+        "Authorization": "Bearer " + token,
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json"
+      };
+
+      try {
+        let existingSha = null;
+        const getRes = await fetch(apiUrl + "?ref=" + encodeURIComponent(branch), { headers });
+        if (getRes.ok) {
+          const existing = await getRes.json();
+          existingSha = existing.sha || null;
+        } else if (getRes.status !== 404) {
+          const errData = await getRes.json().catch(() => ({}));
+          throw new Error(errData.message || ("Lỗi đọc repo (" + getRes.status + ")"));
+        }
+
+        const payload = {
+          message: "Update BioLink config.json",
+          content: utf8ToBase64(JSON.stringify(state, null, 2)),
+          branch: branch
+        };
+        if (existingSha) payload.sha = existingSha;
+
+        const putRes = await fetch(apiUrl, {
+          method: "PUT",
+          headers,
+          body: JSON.stringify(payload)
+        });
+
+        if (!putRes.ok) {
+          const errData = await putRes.json().catch(() => ({}));
+          throw new Error(errData.message || ("Lỗi lưu lên GitHub (" + putRes.status + ")"));
+        }
+
+        setStatus("Đã lưu lên GitHub thành công! Mọi người sẽ thấy sau ~30 giây.", false);
+        showToast("Đã lưu lên GitHub!");
+        setTimeout(() => closeEditModal(), 1200);
+      } catch (err) {
+        setStatus("Không lưu được: " + (err && err.message ? err.message : "Kiểm tra lại Repo hoặc Token"), true);
+      } finally {
+        btn.disabled = false;
+        btn.style.opacity = "1";
+      }
+    }
+
+    async function loadLiveConfigFromSite() {
+      if (window.location.protocol !== "https:" || !window.location.hostname.includes("github.io")) {
+        return;
+      }
+      try {
+        const cfgUrl = new URL("config.json", window.location.href).href + "?t=" + Date.now();
+        const res = await fetch(cfgUrl, { cache: "no-store" });
+        if (!res.ok) return;
+        const remote = await res.json();
+        if (remote && typeof remote.name === "string" && Array.isArray(remote.links)) {
+          state = remote;
+          saveConfig();
+          renderAll();
+        }
+      } catch (e) {}
+    }
+
     document.getElementById("btnExportHtml").addEventListener("click", exportStandaloneHtml);
+    document.getElementById("btnSaveGitHub").addEventListener("click", saveConfigToGitHub);
 
     // Support double-tap on mobile touchscreens for avatarBox
     let lastAvatarTap = 0;
@@ -1138,6 +1335,7 @@
     });
 
     renderAll();
+    loadLiveConfigFromSite();
   </script>
 </body>
 </html>
