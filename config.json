@@ -51,6 +51,15 @@
       "icon": "send",
       "brandClass": "icon-telegram",
       "badge": ""
+    },
+    {
+      "id": "lnk-1795970813157",
+      "title": "BioLink",
+      "subtitle": "Tất Cả Link Tải Ở Đây",
+      "url": "https://instabio.cc/iosgame",
+      "icon": "link",
+      "brandClass": "badge-custom",
+      "badge": ""
     }
   ],
   "musicTitle": "Nhạc nền chill",
